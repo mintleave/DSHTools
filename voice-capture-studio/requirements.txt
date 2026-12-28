@@ -1,0 +1,6 @@
+# Voice Studio optional analysis/troubleshooting dependencies.
+# Recorder server itself only uses Python's standard library.
+numpy>=1.24
+faster-whisper>=1.2.1
+pycaw>=20260927
+comtypes>=1.5.1

@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配音录制工作台</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #edf4f8; color: #142b3c; font-family: "Microsoft YaHei", "Microsoft YaHei UI", "PingFang SC", sans-serif; }
+  button { font-family: inherit; }
+  .hero { background: radial-gradient(700px 380px at 92% 0%, rgba(29,176,186,.35), transparent 65%), linear-gradient(135deg, #071c31 0%, #0c2d4a 55%, #08344a 100%); color: #effbff; padding: 34px 24px 32px; }
+  .hero-inner { max-width: 1080px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; letter-spacing: 1px; color: #8ee6e2; }
+  .brand .mark { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #1aa5c5, #286ae8); color: #fff; font-size: 19px; }
+  h1 { margin: 21px 0 8px; font-size: 34px; letter-spacing: .5px; }
+  .hero p { margin: 0; color: #b7d4e5; font-size: 17px; line-height: 1.8; max-width: 900px; }
+  .tips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
+  .tip { background: rgba(67, 208, 204, .1); border: 1px solid rgba(100, 217, 217, .22); color: #bceff1; padding: 7px 13px; border-radius: 8px; font-size: 14px; }
+  .progress-wrap { max-width: 1080px; margin: 0 auto; padding: 22px 24px 0; }
+  .mic-card { background: #fff; border: 1px solid #cfe6ec; border-radius: 16px; padding: 16px 22px 14px; box-shadow: 0 8px 26px rgba(15, 54, 80, .06); margin-bottom: 14px; }
+  .mic-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mic-title { font-size: 15px; font-weight: 700; color: #14374c; white-space: nowrap; }
+  #mic-select { flex: 0 1 390px; min-width: 260px; max-width: 100%; padding: 8px 11px; border: 1px solid #c9dce8; border-radius: 8px; background: #fbfdff; color: #15394e; font-size: 15px; font-family: inherit; }
+  .btn-ghost { background: #eef7fa; color: #0d7e8f; padding: 8px 13px; font-size: 13px; }
+  .btn-ghost:hover:not(:disabled) { background: #e0f1f6; }
+  .mic-hint { font-size: 13px; color: #6d8699; line-height: 1.55; flex: 1 1 280px; }
+  .mic-hint.warn { color: #bf5c1d; font-weight: 700; }
+  .mic-hint.err { color: #c53d37; font-weight: 700; }
+  .level-row { display: flex; align-items: center; gap: 11px; margin-top: 11px; }
+  .level-label { color: #7b93a5; font-size: 13px; white-space: nowrap; }
+  .level-track { flex: 1; height: 8px; background: #e7f0f5; border-radius: 99px; overflow: hidden; }
+  .level-fill { width: 0; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #27bdb4, #14a079); transition: width .08s linear; }
+  .level-text { color: #728a9c; font-size: 13px; min-width: 150px; text-align: right; }
+  .level-text.on { color: #0d8e69; font-weight: 700; }
+  .level-text.warn { color: #bf5c1d; font-weight: 700; }
+  .progress-card { background: #fff; border: 1px solid #dce8f0; border-radius: 16px; padding: 18px 22px; box-shadow: 0 8px 26px rgba(15, 54, 80, .06); display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .progress-count { font-size: 18px; color: #18394e; font-weight: 700; white-space: nowrap; }
+  .progress-count b { color: #0798a4; font-size: 25px; }
+  .progress-track { flex: 1 1 300px; min-width: 200px; height: 10px; border-radius: 99px; background: #e3eef5; overflow: hidden; }
+  .progress-bar { width: 0; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #21bfc0, #1c87df); transition: width .4s ease; }
+  .progress-note { color: #688297; font-size: 14px; line-height: 1.6; }
+  .progress-note.done { color: #0c8a65; font-weight: 700; }
+  main { max-width: 1080px; margin: 0 auto; padding: 22px 24px 70px; }
+  .scene { margin-top: 25px; }
+  .scene:first-child { margin-top: 8px; }
+  .scene-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 0 5px 10px; }
+  .scene-head h2 { margin: 0; font-size: 22px; color: #102f43; }
+  .scene-head .sub { color: #7890a3; font-size: 14px; }
+  .seg { background: #fff; border: 1px solid #dbe7ef; border-radius: 16px; padding: 19px 23px 18px; margin-bottom: 13px; box-shadow: 0 4px 16px rgba(14, 56, 82, .045); transition: border-color .25s, box-shadow .25s; }
+  .seg.recording { border-color: #ef8d78; box-shadow: 0 0 0 3px rgba(240, 105, 82, .10), 0 6px 22px rgba(14, 56, 82, .08); }
+  .seg.saved { border-color: #b9e5d5; }
+  .seg-top { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; flex-wrap: wrap; }
+  .seg-no { background: #e9f7fa; color: #0b8e9a; border-radius: 6px; padding: 3px 9px; font-size: 13px; font-weight: 700; letter-spacing: .3px; }
+  .seg-target { color: #7d95a8; font-size: 13px; }
+  .seg-status { margin-left: auto; font-size: 13px; color: #889faf; }
+  .seg-status.ok { color: #0a936c; font-weight: 700; }
+  .seg-status.warn { color: #c56f22; font-weight: 700; }
+  .seg-status.err { color: #c73f39; font-weight: 700; }
+  .script { font-size: 21px; line-height: 1.92; color: #17364b; letter-spacing: .25px; font-weight: 500; padding: 2px 1px 13px; }
+  .script .en { color: #0e7997; }
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px dashed #e5eef4; padding-top: 13px; }
+  .btn { border: 0; border-radius: 8px; padding: 9px 16px; font-size: 15px; cursor: pointer; font-weight: 600; transition: transform .1s, opacity .2s, background .2s; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .start-btn { background: #0d8fa5; color: #fff; }
+  .start-btn:hover:not(:disabled) { background: #0a7d92; }
+  .stop-btn { background: #db5b43; color: #fff; }
+  .stop-btn:hover:not(:disabled) { background: #c54b34; }
+  .timer { font-family: Consolas, "Courier New", monospace; font-size: 17px; color: #4c6779; min-width: 58px; padding-left: 2px; }
+  .rec-dot { display: none; width: 11px; height: 11px; border-radius: 50%; background: #e5523d; box-shadow: 0 0 0 4px rgba(229, 82, 61, .16); animation: pulse 1s ease-in-out infinite; }
+  .seg.recording .rec-dot { display: inline-block; }
+  @keyframes pulse { 50% { opacity: .35; transform: scale(.88); } }
+  .countdown { color: #d5691b; font-weight: 700; font-size: 16px; }
+  .audio { height: 35px; width: 100%; max-width: 390px; margin-left: auto; }
+  .hint { margin: 0 0 9px; color: #7f97a9; font-size: 13px; }
+  .done-panel { display: none; background: #eaf8f2; border: 1px solid #a9e0cb; color: #076b50; border-radius: 12px; padding: 15px 18px; margin-top: 16px; font-size: 16px; line-height: 1.7; }
+  .done-panel.show { display: block; }
+  .footer-note { margin-top: 27px; color: #7e96a7; font-size: 13px; line-height: 1.8; }
+  .toast { position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 16px); background: #09263b; color: #eafcff; padding: 12px 22px; border-radius: 10px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; box-shadow: 0 10px 28px rgba(0,0,0,.25); z-index: 99; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .hidden { display: none !important; }
+  @media (max-width: 720px) {
+    .hero { padding: 24px 16px; } h1 { font-size: 26px; }
+    .progress-wrap, main { padding-left: 14px; padding-right: 14px; }
+    .seg { padding: 16px; } .script { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand"><span class="mark" id="brand-mark">声</span><span id="brand-line">Voice Studio · 配音录制工作台</span></div>
+    <h1 id="hero-title">用你的声音，完成这段配音</h1>
+    <p><span id="hero-desc">下面已经按顺序拆成若干段配音。请按每段文字自然朗读，不必刻意卡时间。每段录完会自动保存在本机；后续可按你的实际语速分析、对齐画面和字幕。</span><br><b style="color:#ffd18c">录音前请确认下方“录音输入设备”选的是“麦克风阵列”，不要选“立体声混音”（它录不到人声）。</b></p>
+    <div class="tips">
+      <span class="tip">① 点击「开始录音」，3 秒倒计时后朗读</span>
+      <span class="tip">② 读完点「停止并保存」；读错直接「重新录」</span>
+      <span class="tip">③ 全部录完后告诉我“录好了”</span>
+      <span class="tip">🔒 录音只保存在本机，不会上传网络</span>
+    </div>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="mic-card">
+    <div class="mic-row">
+      <span class="mic-title">录音输入设备</span>
+      <select id="mic-select" aria-label="选择麦克风"><option value="">正在检测麦克风…</option></select>
+      <button class="btn btn-ghost" id="refresh-mics" type="button">刷新设备</button>
+      <span class="mic-hint" id="mic-hint">正在检测可用麦克风…</span>
+    </div>
+    <div class="level-row">
+      <span class="level-label">输入音量</span>
+      <div class="level-track"><div class="level-fill" id="level-fill"></div></div>
+      <span class="level-text" id="level-text">未检测</span>
+    </div>
+  </div>
+  <div class="progress-card">
+    <div class="progress-count">已录 <b id="saved-count">0</b> / <span id="total-count">…</span> 段</div>
+    <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="progress-note" id="progress-note">第一次点击录音时，请在浏览器提示中允许使用麦克风。</div>
+  </div>
+</div>
+
+<main>
+  <div id="scene-list"></div>
+  <div class="done-panel" id="done-panel">🎉 全部录音已保存！请回到对话告诉助手“录好了”。</div>
+  <p class="footer-note" id="footer-note">录音建议：选择安静的房间，麦克风距离嘴部约 10～15 厘米，语速自然、音量稳定。不要播放其他视频或音乐，避免回声。每段只需要读一次；如果读错或口误，点击该段的「重新录」即可覆盖。</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const sceneList = document.getElementById('scene-list');
+const toastEl = document.getElementById('toast');
+let meta = null;
+let project = {};
+let saved = {};
+let active = null;          // { scene, index, article, rec }
+let audioStream = null;
+let chunks = [];
+let timerHandle = null;
+let startedAt = 0;
+let busy = false;
+let micDevices = [];
+let selectedMic = '';
+let monitor = null;
+const MIC_STORAGE = 'ct_mic_device';
+const BAD_MIC = /立体声混音|Stereo\s*Mix|StereoMix|What U Hear|Wave Out Mix|Loopback/i;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const pad2 = n => String(n).padStart(2, '0');
+const fmtTime = sec => `${pad2(Math.floor(sec / 60))}:${pad2(Math.floor(sec % 60))}`;
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+// 文字中英文分别着色，避免使用 innerHTML 时漏转义
+function renderScript(text) {
+  const holder = document.createElement('div');
+  let buf = '';
+  let inEn = null;
+  for (const ch of text) {
+    const isEn = /[A-Za-z0-9_.\-]/.test(ch);
+    if (inEn === null) { inEn = isEn; buf = ch; }
+    else if (isEn === inEn) { buf += ch; }
+    else {
+      if (inEn) { const sp = document.createElement('span'); sp.className = 'en'; sp.textContent = buf; holder.appendChild(sp); }
+      else holder.appendChild(document.createTextNode(buf));
+      inEn = isEn; buf = ch;
+    }
+  }
+  if (buf) {
+    if (inEn) { const sp = document.createElement('span'); sp.className = 'en'; sp.textContent = buf; holder.appendChild(sp); }
+    else holder.appendChild(document.createTextNode(buf));
+  }
+  return holder;
+}
+
+function updateProgress() {
+  const total = meta ? meta.total : 18;
+  const n = Object.keys(saved).length;
+  document.getElementById('saved-count').textContent = n;
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('progress-bar').style.width = Math.min(100, Math.round(n / total * 100)) + '%';
+  const note = document.getElementById('progress-note');
+  const done = document.getElementById('done-panel');
+  if (n >= total) {
+    note.textContent = '全部录完，效果很棒！请回到对话告诉助手“录好了”。';
+    note.classList.add('done');
+    done.classList.add('show');
+  } else {
+    note.textContent = n > 0 ? `还差 ${total - n} 段。已保存的录音刷新页面后仍在。` : '第一次点击录音时，请在浏览器提示中允许使用麦克风。';
+    note.classList.remove('done');
+    done.classList.remove('show');
+  }
+}
+
+function applySaved(article) {
+  const key = article.dataset.key;
+  const info = saved[key];
+  const status = article.querySelector('.seg-status');
+  const audio = article.querySelector('.audio');
+  const startBtn = article.querySelector('.start-btn');
+  if (info) {
+    article.classList.add('saved');
+    status.textContent = '已保存 ✓';
+    status.className = 'seg-status ok';
+    audio.src = info.url;
+    audio.classList.remove('hidden');
+    startBtn.textContent = '重新录';
+  } else {
+    article.classList.remove('saved');
+    status.textContent = '未录制';
+    status.className = 'seg-status';
+    audio.pause(); audio.removeAttribute('src'); audio.load(); audio.classList.add('hidden');
+    startBtn.textContent = '开始录音';
+  }
+}
+
+function setAllStartDisabled(disabled) {
+  document.querySelectorAll('.start-btn').forEach(b => { b.disabled = disabled; });
+}
+
+function resetArticle(article) {
+  article.classList.remove('recording');
+  const timer = article.querySelector('.timer');
+  const dot = article.querySelector('.rec-dot');
+  const countdown = article.querySelector('.countdown');
+  const stop = article.querySelector('.stop-btn');
+  const status = article.querySelector('.seg-status');
+  if (timer) timer.textContent = '00:00';
+  if (countdown) countdown.textContent = '';
+  if (stop) stop.disabled = true;
+  if (status && !article.classList.contains('saved')) { status.textContent = '未录制'; status.className = 'seg-status'; }
+}
+
+function choosePreferredMic(list) {
+  const good = list.filter(d => !BAD_MIC.test(d.label || ''));
+  // 优先选不带“默认/通讯”前缀的具体设备，避免系统默认角色指向立体声混音
+  return good.find(d => /^麦克风阵列|^Microphone Array/i.test(d.label || ''))
+    || good.find(d => /麦克风阵列|Microphone Array|内置麦克风|Internal Microphone/i.test(d.label || '') && !/^(默认|通讯|Default|Communications)/i.test(d.label || ''))
+    || good.find(d => /Realtek|麦克风|Microphone|\bMic\b/i.test(d.label || ''))
+    || good[0]
+    || list[0];
+}
+
+function updateMicHint() {
+  const sel = document.getElementById('mic-select');
+  const hint = document.getElementById('mic-hint');
+  const d = micDevices.find(x => x.deviceId === sel.value);
+  if (!d) {
+    hint.textContent = '没有发现麦克风设备，请检查麦克风连接后点“刷新设备”。';
+    hint.className = 'mic-hint err';
+    return;
+  }
+  if (BAD_MIC.test(d.label || '')) {
+    hint.textContent = '⚠️ 这是“立体声混音”，它只能录到电脑播放的声音，人声会是静音。请改选“麦克风阵列 (Realtek(R) Audio)”。';
+    hint.className = 'mic-hint warn';
+  } else {
+    hint.textContent = `已选择：${d.label || '麦克风'}。开始录音后，下方“输入音量”应随你的声音跳动。`;
+    hint.className = 'mic-hint';
+  }
+}
+
+function renderMicSelect() {
+  const sel = document.getElementById('mic-select');
+  const prev = sel.value || localStorage.getItem(MIC_STORAGE) || selectedMic;
+  sel.innerHTML = '';
+  if (!micDevices.length) {
+    const o = document.createElement('option');
+    o.value = ''; o.textContent = '未发现麦克风设备';
+    sel.appendChild(o);
+    updateMicHint();
+    return;
+  }
+  for (const d of micDevices) {
+    const o = document.createElement('option');
+    o.value = d.deviceId;
+    o.textContent = BAD_MIC.test(d.label || '') ? `${d.label || '未命名设备'}（立体声混音，不能录人声）` : (d.label || '麦克风');
+    sel.appendChild(o);
+  }
+  let chosen = micDevices.find(d => d.deviceId === prev && !BAD_MIC.test(d.label || '')) || choosePreferredMic(micDevices);
+  if (chosen) {
+    sel.value = chosen.deviceId;
+    selectedMic = chosen.deviceId;
+    if (!BAD_MIC.test(chosen.label || '')) localStorage.setItem(MIC_STORAGE, chosen.deviceId);
+  }
+  updateMicHint();
+}
+
+async function refreshDevices(askPermission = false) {
+  const hint = document.getElementById('mic-hint');
+  try {
+    let devices = await navigator.mediaDevices.enumerateDevices();
+    let inputs = devices.filter(d => d.kind === 'audioinput');
+    if (askPermission || !inputs.length || inputs.every(d => !d.label)) {
+      if (askPermission) {
+        hint.textContent = '正在请求麦克风权限…若浏览器弹出提示请点“允许”。';
+        hint.className = 'mic-hint';
+      }
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach(t => t.stop());
+        devices = await navigator.mediaDevices.enumerateDevices();
+      } catch (e) {
+        hint.textContent = '无法读取麦克风：请点地址栏左侧图标允许麦克风，然后点“刷新设备”。';
+        hint.className = 'mic-hint err';
+        return;
+      }
+    }
+    micDevices = devices.filter(d => d.kind === 'audioinput');
+    renderMicSelect();
+  } catch (e) {
+    console.error(e);
+    hint.textContent = '无法读取麦克风设备列表：' + (e.message || '请刷新页面重试');
+    hint.className = 'mic-hint err';
+  }
+}
+
+function startMeter(stream) {
+  stopMeter();
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const source = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.45;
+    source.connect(analyser);
+    const data = new Uint8Array(analyser.fftSize);
+    const fill = document.getElementById('level-fill');
+    const text = document.getElementById('level-text');
+    monitor = { ctx, analyser, data, raf: 0, peak: 0 };
+    const loop = () => {
+      if (!monitor) return;
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) {
+        const x = (data[i] - 128) / 128;
+        sum += x * x;
+      }
+      const rms = Math.sqrt(sum / data.length);
+      if (rms > monitor.peak) monitor.peak = rms;
+      fill.style.width = Math.min(100, Math.round(Math.max(0, rms - 0.004) * 650)) + '%';
+      if (rms > 0.022) {
+        text.textContent = '有声音，正在拾音 ✓';
+        text.className = 'level-text on';
+      } else if (rms > 0.006) {
+        text.textContent = '声音偏小，请靠近麦克风';
+        text.className = 'level-text warn';
+      } else {
+        text.textContent = '几乎无声，请检查麦克风';
+        text.className = 'level-text warn';
+      }
+      monitor.raf = requestAnimationFrame(loop);
+    };
+    loop();
+  } catch (e) {
+    console.warn('level meter:', e);
+  }
+}
+
+function stopMeter() {
+  if (monitor) {
+    cancelAnimationFrame(monitor.raf);
+    try { monitor.ctx.close(); } catch (e) {}
+    monitor = null;
+  }
+  const fill = document.getElementById('level-fill');
+  const text = document.getElementById('level-text');
+  if (fill) fill.style.width = '0%';
+  if (text) { text.textContent = '未检测'; text.className = 'level-text'; }
+}
+
+async function startRecording(article) {
+  if (busy) return;
+  busy = true;
+  const scene = article.dataset.scene;
+  const index = Number(article.dataset.index);
+  const status = article.querySelector('.seg-status');
+  const startBtn = article.querySelector('.start-btn');
+  const stopBtn = article.querySelector('.stop-btn');
+  const timer = article.querySelector('.timer');
+  const countdown = article.querySelector('.countdown');
+  resetArticle(article);
+  setAllStartDisabled(true);
+  stopBtn.disabled = true;
+  status.textContent = '准备录音…';
+  status.className = 'seg-status warn';
+  startBtn.textContent = '准备中…';
+  try {
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      throw new Error('当前浏览器不支持麦克风录音，请使用 Chrome 或 Edge 打开。');
+    }
+    if (!micDevices.length) await refreshDevices(true);
+    const sel = document.getElementById('mic-select');
+    const chosen = micDevices.find(d => d.deviceId === sel.value);
+    if (!chosen) throw new Error('没有找到可用的麦克风，请检查麦克风连接后点“刷新设备”。');
+    if (BAD_MIC.test(chosen.label || '')) {
+      throw new Error('当前选的是“立体声混音”，它只能录电脑播放声，人声会是静音。请在上方选择“麦克风阵列 (Realtek(R) Audio)”后再录。');
+    }
+    const constraints = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    if (chosen.deviceId) constraints.deviceId = { exact: chosen.deviceId };
+    audioStream = await navigator.mediaDevices.getUserMedia({ audio: constraints });
+    startMeter(audioStream);
+    let mime = '';
+    for (const candidate of ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']) {
+      if (MediaRecorder.isTypeSupported(candidate)) { mime = candidate; break; }
+    }
+    const rec = mime ? new MediaRecorder(audioStream, { mimeType: mime }) : new MediaRecorder(audioStream);
+    chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onerror = (e) => { console.error(e); status.textContent = '录音出错，请重试'; status.className = 'seg-status err'; };
+    rec.onstop = () => finishRecording(article, rec);
+    active = { scene, index, article, rec };
+    article.classList.add('recording');
+    // 3-2-1 倒计时，之后自动开录
+    for (let n = 3; n >= 1; n--) {
+      if (!active) return;
+      countdown.textContent = `准备 ${n} 秒…`;
+      timer.textContent = `00:0${n}`;
+      await sleep(820);
+    }
+    if (!active) return;
+    countdown.textContent = '开始朗读';
+    startBtn.textContent = '录音中…';
+    if (monitor) monitor.peak = 0;
+    rec.start(1000);
+    startedAt = Date.now();
+    timer.textContent = '00:00';
+    stopBtn.disabled = false;
+    status.textContent = '正在录音';
+    status.className = 'seg-status warn';
+    clearInterval(timerHandle);
+    timerHandle = setInterval(() => {
+      if (active && startedAt) timer.textContent = fmtTime((Date.now() - startedAt) / 1000);
+    }, 180);
+    setTimeout(() => { if (active && countdown.textContent === '开始朗读') countdown.textContent = ''; }, 700);
+  } catch (err) {
+    console.error(err);
+    stopMeter();
+    const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+    status.textContent = denied ? '未允许麦克风，请点地址栏左侧图标允许后重试' : (err.message || '无法启动麦克风');
+    status.className = 'seg-status err';
+    startBtn.textContent = '重新尝试';
+    active = null;
+    busy = false;
+    setAllStartDisabled(false);
+    if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+  }
+}
+
+function stopRecording() {
+  if (!active) return;
+  const a = active;
+  if (a.rec.state === 'recording') {
+    a.rec.stop();
+  }
+  const stopBtn = a.article.querySelector('.stop-btn');
+  stopBtn.disabled = true;
+  a.article.querySelector('.seg-status').textContent = '正在保存…';
+}
+
+async function finishRecording(article, rec) {
+  clearInterval(timerHandle);
+  const a = active;
+  const elapsed = startedAt ? (Date.now() - startedAt) / 1000 : 0;
+  const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+  const scene = a.scene, index = a.index;
+  const peak = monitor ? monitor.peak : 0;
+  startedAt = 0;
+  article.classList.remove('recording');
+  active = null;
+  if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+  stopMeter();
+  const status = article.querySelector('.seg-status');
+  const startBtn = article.querySelector('.start-btn');
+  const timer = article.querySelector('.timer');
+  const countdown = article.querySelector('.countdown');
+  countdown.textContent = '';
+  if (blob.size < 1200 || elapsed < 0.8) {
+    status.textContent = '录音太短，请重录'; status.className = 'seg-status err';
+    startBtn.textContent = '重新录'; busy = false; setAllStartDisabled(false);
+    return;
+  }
+  if (peak < 0.004) {
+    status.textContent = '没有检测到人声：请确认已选择“麦克风阵列”，靠近麦克风重录'; status.className = 'seg-status err';
+    startBtn.textContent = '重新录'; busy = false; setAllStartDisabled(false);
+    return;
+  }
+  status.textContent = '正在保存…'; status.className = 'seg-status warn';
+  try {
+    const res = await fetch(`/api/upload?scene=${encodeURIComponent(scene)}&index=${index}`, {
+      method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || '保存失败');
+    saved[`${scene}_${index}`] = { size: data.size, url: data.url, mtime: Math.floor(Date.now() / 1000) };
+    article.classList.add('saved');
+    status.textContent = `已保存 ✓（${elapsed.toFixed(1)} 秒）`; status.className = 'seg-status ok';
+    startBtn.textContent = '重新录';
+    const audio = article.querySelector('.audio');
+    audio.src = data.url; audio.classList.remove('hidden');
+    updateProgress();
+    showToast(`第 ${index} 段已保存`);
+  } catch (err) {
+    console.error(err);
+    status.textContent = '保存失败：' + (err.message || '请重试'); status.className = 'seg-status err';
+    startBtn.textContent = '重新录';
+  } finally {
+    busy = false;
+    setAllStartDisabled(false);
+    // 停止按钮保持 disabled
+  }
+}
+
+function buildUI() {
+  sceneList.innerHTML = '';
+  for (const scene of meta.scenes) {
+    const section = document.createElement('section');
+    section.className = 'scene';
+    const head = document.createElement('div');
+    head.className = 'scene-head';
+    const h2 = document.createElement('h2'); h2.textContent = scene.title;
+    const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = `${scene.segments.length} 段`;
+    head.append(h2, sub);
+    section.appendChild(head);
+    for (const seg of scene.segments) {
+      const article = document.createElement('article');
+      article.className = 'seg';
+      article.dataset.key = `${scene.id}_${seg.index}`;
+      article.dataset.scene = scene.id;
+      article.dataset.index = seg.index;
+      const top = document.createElement('div'); top.className = 'seg-top';
+      const no = document.createElement('span'); no.className = 'seg-no'; no.textContent = `第 ${seg.index} 段`;
+      const target = document.createElement('span'); target.className = 'seg-target';
+      target.textContent = seg.target > 0 ? `原配时长约 ${seg.target} 秒 · 自然语速即可` : '自然语速即可';
+      const status = document.createElement('span'); status.className = 'seg-status'; status.textContent = '未录制';
+      top.append(no, target, status);
+      const script = document.createElement('div'); script.className = 'script'; script.appendChild(renderScript(seg.text));
+      const controls = document.createElement('div'); controls.className = 'controls';
+      const startBtn = document.createElement('button'); startBtn.type = 'button'; startBtn.className = 'btn start-btn'; startBtn.textContent = '开始录音';
+      const stopBtn = document.createElement('button'); stopBtn.type = 'button'; stopBtn.className = 'btn stop-btn'; stopBtn.textContent = '停止并保存'; stopBtn.disabled = true;
+      const timer = document.createElement('span'); timer.className = 'timer'; timer.textContent = '00:00';
+      const dot = document.createElement('span'); dot.className = 'rec-dot';
+      const countdown = document.createElement('span'); countdown.className = 'countdown';
+      const audio = document.createElement('audio'); audio.className = 'audio hidden'; audio.controls = true; audio.preload = 'none';
+      controls.append(startBtn, stopBtn, dot, timer, countdown, audio);
+      startBtn.addEventListener('click', () => startRecording(article));
+      stopBtn.addEventListener('click', stopRecording);
+      article.append(top, script, controls);
+      section.appendChild(article);
+    }
+    sceneList.appendChild(section);
+  }
+  // 应用已保存状态
+  for (const article of document.querySelectorAll('.seg')) applySaved(article);
+  updateProgress();
+}
+
+function applyProjectUI() {
+  const p = project || {};
+  const total = meta ? meta.total : 0;
+  const totalText = total ? String(total) : '';
+  if (p.page_title) document.title = p.page_title;
+  if (p.brand_mark) document.getElementById('brand-mark').textContent = p.brand_mark;
+  if (p.brand) document.getElementById('brand-line').textContent = p.brand;
+  if (p.heading) document.getElementById('hero-title').textContent = p.heading;
+  const desc = (p.intro || '下面已经按顺序拆成 {total} 段配音。请按每段文字自然朗读，不必刻意卡时间。每段录完会自动保存在本机；后续可按你的实际语速分析、对齐画面和字幕。').replaceAll('{total}', totalText);
+  document.getElementById('hero-desc').textContent = desc;
+  document.getElementById('total-count').textContent = totalText;
+  const doneText = (p.done_text || '全部 {total} 段录音已保存！请回到对话告诉助手“录好了”。').replaceAll('{total}', totalText);
+  document.getElementById('done-panel').textContent = '🎉 ' + doneText;
+  if (p.footer_note) document.getElementById('footer-note').textContent = p.footer_note;
+}
+
+async function load() {
+  try {
+    meta = await (await fetch('/api/meta')).json();
+    project = meta.project || {};
+    saved = (await (await fetch('/api/status')).json()).saved || {};
+    buildUI();
+    applyProjectUI();
+    await refreshDevices(false);
+  } catch (e) {
+    console.error(e);
+    sceneList.innerHTML = '<div style="padding:30px;color:#c33">无法连接录音服务。请确认本机配音服务正在运行（端口 8787）。</div>';
+  }
+}
+document.getElementById('mic-select').addEventListener('change', (e) => {
+  selectedMic = e.target.value;
+  localStorage.setItem(MIC_STORAGE, selectedMic);
+  updateMicHint();
+});
+document.getElementById('refresh-mics').addEventListener('click', () => refreshDevices(true));
+load();
+window.addEventListener('beforeunload', (e) => {
+  if (active) { e.preventDefault(); e.returnValue = ''; }
+});
+</script>
+</body>
+</html>

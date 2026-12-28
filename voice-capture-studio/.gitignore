@@ -1,0 +1,31 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Downloaded model weights (large); use scripts/download_model.py or let analyze_voice.py fetch them
+models/faster-whisper-small/
+models/faster-whisper-cache/
+
+# Personal recordings / project outputs
+user_audio/
+analysis/
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.ass
+*.srt
+narration.txt
+timings.json
+timeline.json
+script_user.json
+
+# The bundled quickstart keeps only script.json / manifest.json
+examples/quickstart/user_audio/
+examples/quickstart/analysis/
+.DS_Store
+Thumbs.db

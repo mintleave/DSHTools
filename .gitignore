@@ -1,0 +1,33 @@
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Downloaded model weights (large; fetched by script)
+voice-capture-studio/models/faster-whisper-small/
+voice-capture-studio/models/faster-whisper-cache/
+
+# Personal recordings, transcripts, generated media and project-local outputs
+voice-capture-studio/examples/quickstart/user_audio/
+voice-capture-studio/examples/quickstart/analysis/
+**/user_audio/
+**/analysis/
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.ass
+*.srt
+**/narration.txt
+**/timings.json
+**/timeline.json
+**/script_user.json

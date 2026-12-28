@@ -1,0 +1,8 @@
+{
+  "brand_mark": "声",
+  "brand": "Voice Studio · 配音录制工作台",
+  "page_title": "配音录制工作台 · Quickstart",
+  "heading": "用你的声音，完成这段配音",
+  "intro": "这是一个只有 {total} 段的小示例。按每段文字自然朗读即可；每段录完会自动保存。",
+  "done_text": "全部 {total} 段示例录音已保存！"
+}
