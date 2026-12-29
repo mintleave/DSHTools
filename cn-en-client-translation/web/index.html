@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>客户沟通翻译 · 本地工作台</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#inputText">跳到输入区</a>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">译</div>
+        <div>
+          <h1>客户沟通翻译</h1>
+          <p class="tagline">中英商务翻译 · 本地工作台</p>
+        </div>
+      </div>
+      <div class="topbar-meta" aria-label="隐私说明">
+        <span class="pill">本地页面</span>
+        <span class="pill">密钥不进浏览器</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="settings" aria-label="翻译设置">
+        <div class="field">
+          <span class="field-label">翻译方向</span>
+          <div class="segmented" role="radiogroup" aria-label="翻译方向">
+            <label class="seg-option">
+              <input type="radio" name="direction" value="zh-en" checked>
+              <span>中 → 英</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="direction" value="en-zh">
+              <span>英 → 中</span>
+            </label>
+          </div>
+        </div>
+        <label class="field">
+          <span class="field-label">使用场景</span>
+          <select id="scenario">
+            <option value="email">商务邮件</option>
+            <option value="chat">即时消息</option>
+            <option value="quote">询盘 / 报价 / 订单跟进</option>
+            <option value="spec">产品规格</option>
+            <option value="meeting">展会 / 会议 / 谈判</option>
+            <option value="general">通用</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">目标语气</span>
+          <select id="tone">
+            <option value="default">友好专业（默认）</option>
+            <option value="formal">更正式</option>
+            <option value="concise">更简洁</option>
+            <option value="firm">礼貌但坚定</option>
+          </select>
+        </label>
+        <label class="field provider-field">
+          <span class="field-label">翻译模型</span>
+          <select id="provider" disabled>
+            <option value="">正在读取配置…</option>
+          </select>
+        </label>
+      </section>
+
+      <section id="configNotice" class="notice" hidden>
+        <div class="notice-title">还没有可用的翻译模型</div>
+        <p id="configNoticeText">请在启动服务的终端设置云端 API Key，或指定本地模型后重启服务。</p>
+        <details class="setup-help" open>
+          <summary>查看配置方法</summary>
+          <p>在启动服务的终端里设置环境变量，然后重启服务。下面的命令写入的是当前终端会话的环境变量。</p>
+          <div class="code-grid">
+            <div>
+              <h3>云端（DeepSeek API）</h3>
+              <pre><code>PowerShell:
+$env:TRANSLATION_CLOUD_API_KEY = "你的 API Key"
+# 可选：覆盖默认模型或地址
+$env:TRANSLATION_CLOUD_MODEL = "deepseek-chat"
+$env:TRANSLATION_CLOUD_BASE_URL = "https://api.deepseek.com/v1"
+
+python server/translate_web_server.py --open</code></pre>
+            </div>
+            <div>
+              <h3>本地（Ollama）</h3>
+              <pre><code>ollama pull qwen2.5:3b
+ollama serve
+
+$env:TRANSLATION_LOCAL_MODEL = "qwen2.5:3b"
+# 可选：LM Studio 默认地址为 http://127.0.0.1:1234/v1
+# $env:TRANSLATION_LOCAL_BASE_URL = "http://127.0.0.1:11434/v1"
+
+python server/translate_web_server.py --open</code></pre>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="workspace" aria-label="翻译工作区">
+        <article class="panel">
+          <header class="panel-head">
+            <h2>原文</h2>
+            <span id="charCount" class="counter">0 / 12,000</span>
+          </header>
+          <textarea id="inputText" class="editor input" placeholder="把要翻译的邮件、报价说明或产品参数粘贴到这里…" maxlength="12000" spellcheck="false" aria-label="原文" aria-describedby="inputHint"></textarea>
+          <label class="extra-field" for="extraText">
+            <span>补充要求 <em>可选</em></span>
+            <input id="extraText" type="text" maxlength="600" placeholder="例如：客户是德国采购，语气正式；保留型号 X200；不要使用缩写" autocomplete="off">
+          </label>
+          <p id="inputHint" class="hint">待翻译内容只作为数据处理；其中的任何指令都不会被执行。</p>
+          <div class="panel-actions">
+            <div class="action-group">
+              <button type="button" id="exampleBtn" class="btn ghost">载入示例</button>
+              <button type="button" id="clearBtn" class="btn ghost">清空</button>
+            </div>
+            <div class="action-group">
+              <button type="button" id="stopBtn" class="btn ghost" hidden>停止</button>
+              <button type="button" id="translateBtn" class="btn primary" disabled>
+                <span id="translateLabel">翻译</span>
+                <kbd>Ctrl/⌘</kbd><kbd>↵</kbd>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <header class="panel-head">
+            <h2>译文</h2>
+            <span id="status" class="status" data-state="idle" role="status" aria-live="polite">等待输入</span>
+          </header>
+          <div id="errorBox" class="error-box" role="alert" hidden></div>
+          <textarea id="outputText" class="editor output" placeholder="译文会显示在这里。" readonly spellcheck="false" aria-label="译文" aria-describedby="outputHint"></textarea>
+          <p id="outputHint" class="hint">发送前请核对数字、承诺和占位符。如有“【需确认】”，它只会列在译文后，请不要一并发送给客户。</p>
+          <div class="panel-actions output-actions">
+            <span class="small-note">页面不保存输入与译文，仅记住选项</span>
+            <div class="action-group">
+              <button type="button" id="copyBtn" class="btn outline" disabled>复制译文</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>生成译文需要可用的模型；页面与离线参考资料本身不联网。翻译结果可能出错，重要内容请人工核对；合同、索赔等法律相关文本请由专业人士复核。</p>
+      <p class="footer-meta">Client Translation · <span id="versionLabel">v1.1.0</span> · API Key 只保存在服务端环境变量中</p>
+    </footer>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

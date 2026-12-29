@@ -27,6 +27,19 @@ DSHTools 收集从真实工作流中沉淀出的可复用工具。每个工具�
 
 English documentation: [voice-capture-studio/README.md](voice-capture-studio/README.md)
 
+### [中英客户沟通翻译（Client Translation）](cn-en-client-translation/README.zh-CN.md)
+
+[![Client Translation 浏览器工作台](cn-en-client-translation/docs/assets/workbench.png)](cn-en-client-translation/README.zh-CN.md)
+
+**面向国外客户沟通的中英翻译技能**，附带本地优先的参考资料库：
+
+- **Agent 工作流与质量底线**（`SKILL.md`）：翻意思和商务效果而非逐字替换、锁定事实与数字、保留承诺力度、客户可见内容与内部备注分离，以及发前质检清单；
+- **离线参考资料**：分类商务/外贸术语表、14 套邮件与通知模板及即时消息短句、Incoterms® 2020 与付款单证说明、技术规格写法、展会与谈判表达、中式英语修正，以及一页速查卡；
+- **可选的本地浏览器工作台**：仅监听本机的页面，支持方向、场景、语气、模型切换、流式输出、停止和复制；可在云端 OpenAI 兼容接口与本地 Ollama / LM Studio 之间切换。页面不包含第三方前端资源；
+- **双语文档**和可选的 DeepSeek Harness 技能入口。参考资料与页面资源都在本地；生成译文需要可用的模型。
+
+English documentation: [README.md](cn-en-client-translation/README.md)
+
 ---
 
 ## 快速开始
@@ -53,6 +66,8 @@ python scripts/build_narration.py --data-dir ./examples/quickstart
 
 完整流程、数据格式、HTTP API、录制细节与排障见 [Voice Capture Studio 中文文档](voice-capture-studio/README.zh-CN.md)。
 
+翻译工具可以把完整技能目录注册为 DSH 用户技能，然后在会话中说“启动翻译工作台”（或“启动 cn-en-client-translation”）按需启动或打开本地浏览器工作台；也可以在工具目录运行 `python server/translate_web_server.py --open`，或直接打开离线速查卡。详见[翻译工具中文 README](cn-en-client-translation/README.zh-CN.md)和 [DSH 接入说明](cn-en-client-translation/docs/DSH_INTEGRATION.md)。
+
 ---
 
 ## 仓库结构
@@ -62,29 +77,36 @@ DSHTools/
 ├─ README.md / README.zh-CN.md   # 本索引
 ├─ LICENSE / CONTRIBUTING.md / SECURITY.md / THIRD_PARTY_NOTICES.md
 ├─ .github/workflows/tests.yml    # 运行所有工具的测试
-└─ voice-capture-studio/          # 首个工具；自带完整文档，可单独使用
-   ├─ README.md / README.zh-CN.md
-   ├─ server/                     # 录制服务 + 提词录音界面
-   ├─ scripts/                    # 分析、模型获取、时间线、音轨/字幕合成
-   ├─ docs/                       # DSH 接入说明与截图
-   ├─ examples/quickstart/
-   └─ tests/                      # 单元测试 + 真实项目 smoke test 记录
+├─ voice-capture-studio/          # 本地配音工作流
+│  ├─ README.md / README.zh-CN.md
+│  ├─ server/                     # 录制服务 + 提词录音界面
+│  ├─ scripts/                    # 分析、模型获取、时间线、音轨/字幕合成
+│  ├─ docs/                       # DSH 接入说明与截图
+│  ├─ examples/quickstart/
+│  └─ tests/                      # 单元测试 + 真实项目 smoke test 记录
+└─ cn-en-client-translation/      # 中英客户沟通翻译技能
+   ├─ SKILL.md / README.md / README.zh-CN.md
+   ├─ references/                  # 离线术语表、模板、贸易说明与速查卡
+   ├─ server/ + web/               # 可选的本地浏览器工作台
+   ├─ docs/DSH_INTEGRATION.md      # 可选的 DSH 注册说明
+   └─ tests/                       # 仅用标准库的技能包与网页服务检查
 ```
 
 每个工具都可单独使用：复制目录、按该工具 README 操作即可，不依赖 DSHTools 其他部分。大模型权重与个人数据不进入仓库。
 
 ## 可选：接入 DeepSeek Harness
 
-工具可附带 `SKILL.md` 注册为 DSH 用户级技能。Voice Capture Studio 的注册方法见 [docs/DSH_INTEGRATION.md](voice-capture-studio/docs/DSH_INTEGRATION.md)；不接入 DSH 也可正常作为命令行工具使用。
+工具可附带 `SKILL.md` 注册为 DSH 用户级技能。接入说明见 [Voice Capture Studio](voice-capture-studio/docs/DSH_INTEGRATION.md) 和 [Client Translation](cn-en-client-translation/docs/DSH_INTEGRATION.md)。两个工具都不要求必须使用 DSH：Voice Capture Studio 可独立作为命令行工具运行；Client Translation 可独立运行浏览器工作台、配合其他助手使用，也可纯人工离线查阅。
 
 ## 测试
 
 ```bash
 python -m pip install numpy
 python -m unittest discover -v -s voice-capture-studio/tests
+python -m unittest discover -v -s cn-en-client-translation/tests
 ```
 
-GitHub Actions 会在 Ubuntu / Windows、Python 3.10 / 3.12 上运行同一套测试。
+Client Translation 的检查只需要 Python 标准库。GitHub Actions 会在 Ubuntu / Windows、Python 3.10 / 3.12 上运行两套测试。
 
 ## 许可证
 

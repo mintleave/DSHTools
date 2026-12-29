@@ -7,11 +7,13 @@ DSHTools contains local-first tools intended to run on a developer's own machine
 - Do not expose local tool servers to public networks. Voice Capture Studio's recorder binds to `127.0.0.1` and has no authentication by design.
 - Recordings, transcripts and generated media are sensitive personal data. Keep them in project directories, outside version control.
 - Do not commit credentials, tokens, personal paths or private model weights.
+- Skills that call models may send pasted content to the configured model provider. Client Translation also offers an optional loopback-only browser workbench: never expose its port publicly, keep API keys in server-side environment variables, do not paste credentials, and follow your organization's data-handling policy.
 - Tools that change system state must require an explicit opt-in flag (for example `mic_diagnose.py --unmute`).
 
 ## Tool-specific security
 
 - [Voice Capture Studio security notes](voice-capture-studio/SECURITY.md)
+- [Client Translation security and privacy notes](cn-en-client-translation/SECURITY.md)
 
 ## Reporting
 

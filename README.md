@@ -27,6 +27,19 @@ A complete, local voice-over workflow for **the user's own voice**:
 
 Chinese documentation: [README.zh-CN.md](voice-capture-studio/README.zh-CN.md)
 
+### [Client Translation](cn-en-client-translation/README.md)
+
+[![Client Translation browser workbench](cn-en-client-translation/docs/assets/workbench.png)](cn-en-client-translation/README.md)
+
+**Chinese–English translation skill for communicating with overseas clients**, with a local-first reference library:
+
+- **Agent workflow and quality gate** in `SKILL.md`: intent over word-for-word translation, locked facts and numbers, preserved commitment strength, clean client-facing output, and a pre-send checklist.
+- **Offline reference library**: categorized business and trade glossary, 14 email/notice templates plus chat replies, Incoterms® 2020 and payment/document notes, technical-spec conventions, exhibition and negotiation language, Chinglish fixes and a one-page quick card.
+- **Optional local browser workbench**: a loopback-only page with direction, scenario, tone and provider controls, streaming output, stop and copy. Switch between a cloud OpenAI-compatible API and a local Ollama / LM Studio model. The page uses no third-party frontend assets.
+- **Bilingual documentation** and an optional DeepSeek Harness skill entry point. References and page assets are local; generating translations needs an active model.
+
+Chinese documentation: [README.zh-CN.md](cn-en-client-translation/README.zh-CN.md)
+
 ---
 
 ## Quick start
@@ -53,6 +66,8 @@ python scripts/build_narration.py --data-dir ./examples/quickstart
 
 See the [Voice Capture Studio README](voice-capture-studio/README.md) for the full workflow, data formats, API, recorder details and troubleshooting.
 
+For Client Translation, register the full skill folder as a DSH user skill and ask DSH to “启动翻译工作台” (or “启动 cn-en-client-translation”) to start or open the workbench on demand. You can also run `python server/translate_web_server.py --open` from the tool folder or open the offline quick card directly. See the [Client Translation README](cn-en-client-translation/README.md) and [DSH integration notes](cn-en-client-translation/docs/DSH_INTEGRATION.md).
+
 ---
 
 ## Repository layout
@@ -62,29 +77,36 @@ DSHTools/
 ├─ README.md / README.zh-CN.md   # this index
 ├─ LICENSE / CONTRIBUTING.md / SECURITY.md / THIRD_PARTY_NOTICES.md
 ├─ .github/workflows/tests.yml    # runs all tool tests
-└─ voice-capture-studio/          # first tool; self-contained with its own docs
-   ├─ README.md / README.zh-CN.md
-   ├─ server/                     # local recorder server + teleprompter UI
-   ├─ scripts/                    # analysis, model fetch, timeline, narration builder
-   ├─ docs/                       # DSH integration notes + screenshot
-   ├─ examples/quickstart/
-   └─ tests/                      # unit tests + real-project smoke test record
+├─ voice-capture-studio/          # local voice-over workflow
+│  ├─ README.md / README.zh-CN.md
+│  ├─ server/                     # local recorder server + teleprompter UI
+│  ├─ scripts/                    # analysis, model fetch, timeline, narration builder
+│  ├─ docs/                       # DSH integration notes + screenshot
+│  ├─ examples/quickstart/
+│  └─ tests/                      # unit tests + real-project smoke test record
+└─ cn-en-client-translation/      # Chinese–English client translation skill
+   ├─ SKILL.md / README.md / README.zh-CN.md
+   ├─ references/                  # offline glossary, templates, trade notes, quick card
+   ├─ server/ + web/               # optional loopback browser workbench
+   ├─ docs/DSH_INTEGRATION.md      # optional DSH registration
+   └─ tests/                       # standard-library package and web server checks
 ```
 
 Each tool is deliberately usable on its own: copy the folder, follow its README, no dependency on the umbrella repository. Large models and personal data are never committed.
 
 ## Optional DeepSeek Harness integration
 
-Tools may include a `SKILL.md` for optional registration as a DeepSeek Harness user skill. For Voice Capture Studio, see [docs/DSH_INTEGRATION.md](voice-capture-studio/docs/DSH_INTEGRATION.md). The tools do not require DSH.
+Tools may include a `SKILL.md` for optional registration as a DeepSeek Harness user skill. See the integration notes for [Voice Capture Studio](voice-capture-studio/docs/DSH_INTEGRATION.md) and [Client Translation](cn-en-client-translation/docs/DSH_INTEGRATION.md). Neither tool requires DSH: Voice Capture Studio is a standalone command-line toolkit, and Client Translation works as a standalone browser workbench, with other assistants, or as an offline handbook.
 
 ## Tests
 
 ```bash
 python -m pip install numpy
 python -m unittest discover -v -s voice-capture-studio/tests
+python -m unittest discover -v -s cn-en-client-translation/tests
 ```
 
-GitHub Actions runs the same tests on Ubuntu and Windows with Python 3.10 and 3.12.
+The Client Translation checks need only the Python standard library. GitHub Actions runs both test suites on Ubuntu and Windows with Python 3.10 and 3.12.
 
 ## License
 
