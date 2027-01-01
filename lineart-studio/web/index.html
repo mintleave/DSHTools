@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>线稿工作台 · Line Art Studio</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#dropZone">跳到图片导入区</a>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">线</div>
+        <div>
+          <h1>线稿工作台</h1>
+          <p class="tagline">彩图 → 说明书黑白线稿 · 本地处理</p>
+        </div>
+      </div>
+      <div class="topbar-meta" aria-label="隐私说明">
+        <span class="pill">本地处理</span>
+        <span class="pill">图片不离开本机</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="settings" aria-label="线稿参数">
+        <div class="preset-row">
+          <span class="field-label">提取预设</span>
+          <div class="preset-group" id="presetGroup" role="group" aria-label="提取预设">
+            <button type="button" class="preset is-active" data-preset="color_illustration" aria-pressed="true">彩色插画</button>
+            <button type="button" class="preset" data-preset="color_render" aria-pressed="false">彩色渲染</button>
+            <button type="button" class="preset" data-preset="clean_lineart" aria-pressed="false">清晰线稿</button>
+            <button type="button" class="preset" data-preset="black_scan" aria-pressed="false">黑白扫描</button>
+          </div>
+          <p id="presetHint" class="preset-hint"></p>
+        </div>
+        <div class="options-grid">
+          <label class="field">
+            <span class="field-label">放大预处理</span>
+            <select id="upscale">
+              <option value="auto">自动（推荐）</option>
+              <option value="1">1× 不放大</option>
+              <option value="2">2×</option>
+              <option value="3">3×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+          <label class="field" id="lineWidthField">
+            <span class="field-label">线条宽度 <output id="lineWidthValue">2</output> px</span>
+            <input type="range" id="lineWidth" min="1" max="8" step="1" value="2">
+          </label>
+          <label class="field" id="kernelField">
+            <span class="field-label">最小滤镜半径 <output id="kernelValue">2</output></span>
+            <input type="range" id="minKernel" min="1" max="3" step="1" value="2">
+          </label>
+          <label class="field check-field" id="trueBlackField">
+            <span class="check-label"><input type="checkbox" id="trueBlack"> 真黑过滤</span>
+            <span class="field-note">过滤彩色和深色块，只留真黑笔画</span>
+          </label>
+          <label class="field" id="denoiseField">
+            <span class="field-label">去噪强度</span>
+            <select id="denoise">
+              <option value="strong">强（推荐）</option>
+              <option value="normal">标准</option>
+              <option value="light">轻</option>
+              <option value="none">关闭</option>
+            </select>
+          </label>
+          <label class="field check-field" id="colorSmoothingField">
+            <span class="check-label"><input type="checkbox" id="colorSmoothing" checked> 彩色区域平滑</span>
+            <span class="field-note">清晰线稿模式下减少色带噪点</span>
+          </label>
+          <label class="field check-field" id="edgeAssistField">
+            <span class="check-label"><input type="checkbox" id="edgeAssist"> 边缘增强</span>
+            <span class="field-note">用 Canny 补齐弱边缘，适合彩色渲染图</span>
+          </label>
+          <label class="field check-field">
+            <span class="check-label"><input type="checkbox" id="trim" checked> 裁掉空白边</span>
+          </label>
+          <label class="field" id="paddingField">
+            <span class="field-label">裁边后留白 <output id="paddingValue">24</output> px</span>
+            <input type="range" id="padding" min="0" max="160" step="4" value="24">
+          </label>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="线稿工作区">
+        <article class="panel">
+          <header class="panel-head">
+            <h2>原图</h2>
+            <span id="sourceMeta" class="meta">未选择图片</span>
+          </header>
+          <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="拖入图片或点击选择文件">
+            <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,image/png,image/jpeg,image/webp,image/bmp" hidden>
+            <div id="dropEmpty" class="drop-empty">
+              <div class="drop-icon" aria-hidden="true">＋</div>
+              <p class="drop-title">把彩色图片拖到这里</p>
+              <p class="drop-sub">或点击选择文件 · PNG / JPG / WebP / BMP · ≤ 25 MB</p>
+            </div>
+            <img id="sourcePreview" class="preview-img" alt="原图预览" hidden>
+          </div>
+          <p class="hint">图片只在本机内存中处理，不会写入磁盘或发送到云端。适合彩色插画、说明书底图和线稿。</p>
+          <div class="panel-actions">
+            <div class="action-group">
+              <button type="button" id="chooseBtn" class="btn ghost">选择图片</button>
+              <button type="button" id="clearBtn" class="btn ghost" disabled>清除</button>
+            </div>
+            <button type="button" id="generateBtn" class="btn primary" disabled>生成线稿</button>
+          </div>
+        </article>
+
+        <article class="panel">
+          <header class="panel-head">
+            <h2>线稿预览</h2>
+            <span id="status" class="status" data-state="idle" role="status" aria-live="polite">等待导入图片</span>
+          </header>
+          <div id="errorBox" class="error-box" role="alert" hidden></div>
+          <div id="warningBox" class="warning-box" role="status" hidden></div>
+          <div id="resultStage" class="result-stage">
+            <div id="resultEmpty" class="result-empty">
+              <div class="result-placeholder" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p>导入图片后点击“生成线稿”</p>
+              <p class="drop-sub">生成后可切换预设、添加编号标注，再导出</p>
+            </div>
+            <div id="resultWrap" class="result-wrap" hidden>
+              <img id="resultPreview" class="preview-img result-img" alt="线稿预览" hidden>
+              <svg id="annotationLayer" class="annotation-layer" aria-hidden="true" focusable="false"></svg>
+            </div>
+          </div>
+          <p id="resultMeta" class="result-meta" hidden></p>
+          <div class="export-bar" aria-label="导出设置">
+            <div class="export-bg">
+              <span class="field-label">导出背景</span>
+              <div class="segmented">
+                <label class="seg-option">
+                  <input type="radio" name="background" value="white" checked>
+                  <span>白底</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="background" value="transparent">
+                  <span>透明</span>
+                </label>
+              </div>
+            </div>
+            <div class="action-group download-group">
+              <button type="button" id="downloadPng" class="btn outline" disabled>下载 PNG</button>
+              <button type="button" id="downloadSvg" class="btn outline" disabled>下载 SVG</button>
+              <button type="button" id="downloadIco" class="btn outline" disabled>下载 ICO</button>
+            </div>
+          </div>
+          <p class="hint">SVG 的线稿本体是轮廓矢量路径，附加标注是可编辑文本；ICO 自动生成 16–256 px 多尺寸图标。透明背景显示为棋盘格。</p>
+        </article>
+      </section>
+
+      <section class="annotations" aria-labelledby="annotationHeading">
+        <header class="annotation-head">
+          <div>
+            <h2 id="annotationHeading">编号标注（可选）</h2>
+            <p id="annotationHint" class="hint annotation-hint">生成线稿后，可为线稿添加“编号圆点 + 引线 + 目标点 + 文字”的说明书式标注。</p>
+          </div>
+          <div class="action-group annotation-actions">
+            <button type="button" id="addAnnotationBtn" class="btn ghost" disabled>＋ 添加标注</button>
+            <button type="button" id="clearAnnotationsBtn" class="btn ghost" disabled>清空标注</button>
+          </div>
+        </header>
+        <div class="annotation-body">
+          <div class="annotation-settings">
+            <label class="field annotation-font-field" for="annotationFont">
+              <span class="field-label">标注字号 <output id="annotationFontValue">33</output> px</span>
+              <input type="range" id="annotationFont" min="10" max="300" step="1" value="33">
+            </label>
+            <p class="hint annotation-tip">先点击线稿上的目标位置，再点击编号圆点的位置，然后输入文字。圆点和文字可以拖动，列表里的文字可随时修改。导出 PNG、SVG、ICO 时会自动合成。</p>
+          </div>
+          <p id="annotationError" class="error-box annotation-error" role="alert" hidden></p>
+          <p id="annotationEmpty" class="annotation-empty">还没有标注。生成线稿后点击“添加标注”。</p>
+          <ol id="annotationList" class="annotation-list"></ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>线稿提取由 lineartization 完成，全部在本机运行。算法对照片级渐变和极小文字有局限；编号标注可在本页添加并随文件导出，导出前仍请放大检查细节。</p>
+      <p class="footer-meta">Line Art Studio · <span id="versionLabel">v1.2.0</span> · 图片不写入磁盘</p>
+    </footer>
+  </div>
+
+  <dialog id="labelDialog" class="label-dialog" aria-labelledby="labelDialogTitle">
+    <form id="labelForm" class="label-form" method="dialog" novalidate>
+      <h2 id="labelDialogTitle">输入标注文字</h2>
+      <p id="labelDialogContext" class="hint">文字会显示在编号圆点右侧。</p>
+      <label class="field label-input-field" for="labelInput">
+        <span class="field-label">标注文字</span>
+        <input id="labelInput" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="例如：左键 / 滚轮中键">
+      </label>
+      <p id="labelDialogError" class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="labelCancelBtn" class="btn ghost">取消</button>
+        <button type="submit" id="labelConfirmBtn" class="btn primary">添加标注</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/app.js" defer></script>
+</body>
+</html>

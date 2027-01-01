@@ -40,6 +40,19 @@ Chinese documentation: [README.zh-CN.md](voice-capture-studio/README.zh-CN.md)
 
 Chinese documentation: [README.zh-CN.md](cn-en-client-translation/README.zh-CN.md)
 
+### [Line Art Studio](lineart-studio/README.md)
+
+[![Line Art Studio browser workbench](lineart-studio/docs/assets/workbench.png)](lineart-studio/README.md)
+
+**Local browser workbench for turning color illustrations into print-ready black-and-white line art for manuals**, built on the MIT-licensed [`lineartization`](https://pypi.org/project/lineartization/) 1.7.0 engine:
+
+- **Drag-and-drop preview**: drop a PNG/JPG/WebP/BMP image, compare the color original with the black-and-white line art side by side, add manual-style numbered callouts, and regenerate after tuning presets.
+- **Presets for manual artwork**: color illustration/manual base, color render/hard-surface with Canny edge assist for low-contrast gradients, clean line art/poster, and black-scan/handwriting; automatic upscaling for small inputs, whitespace trimming and extra controls.
+- **PNG / SVG / ICO export**: full-resolution PNG with optional transparent background, vector-traced SVG outlines, and multi-size Windows icons (16–256 px), with numbered callout annotations composited into the export.
+- **Local only**: images stay in an in-memory cache, no model download, no cloud service, no third-party frontend assets. Also includes a CLI and an optional DeepSeek Harness skill.
+
+Chinese documentation: [README.zh-CN.md](lineart-studio/README.zh-CN.md)
+
 ---
 
 ## Quick start
@@ -68,6 +81,8 @@ See the [Voice Capture Studio README](voice-capture-studio/README.md) for the fu
 
 For Client Translation, register the full skill folder as a DSH user skill and ask DSH to “启动翻译工作台” (or “启动 cn-en-client-translation”) to start or open the workbench on demand. You can also run `python server/translate_web_server.py --open` from the tool folder or open the offline quick card directly. See the [Client Translation README](cn-en-client-translation/README.md) and [DSH integration notes](cn-en-client-translation/docs/DSH_INTEGRATION.md).
 
+For Line Art Studio, create its virtual environment and install its requirements, then start the workbench — see the [Line Art Studio README](lineart-studio/README.md). It can also be registered as a DSH skill and started by saying “启动线稿工作台”. A CLI (`scripts/lineart_cli.py`) is available for direct image-path processing.
+
 ---
 
 ## Repository layout
@@ -84,19 +99,25 @@ DSHTools/
 │  ├─ docs/                       # DSH integration notes + screenshot
 │  ├─ examples/quickstart/
 │  └─ tests/                      # unit tests + real-project smoke test record
-└─ cn-en-client-translation/      # Chinese–English client translation skill
+├─ cn-en-client-translation/      # Chinese–English client translation skill
+│  ├─ SKILL.md / README.md / README.zh-CN.md
+│  ├─ references/                  # offline glossary, templates, trade notes, quick card
+│  ├─ server/ + web/               # optional loopback browser workbench
+│  ├─ docs/DSH_INTEGRATION.md      # optional DSH registration
+│  └─ tests/                       # standard-library package and web server checks
+└─ lineart-studio/                # color illustration -> manual line-art workbench
    ├─ SKILL.md / README.md / README.zh-CN.md
-   ├─ references/                  # offline glossary, templates, trade notes, quick card
-   ├─ server/ + web/               # optional loopback browser workbench
+   ├─ scripts/                     # lineartization core + CLI (PNG/SVG/ICO)
+   ├─ server/ + web/               # loopback browser workbench
    ├─ docs/DSH_INTEGRATION.md      # optional DSH registration
-   └─ tests/                       # standard-library package and web server checks
+   └─ tests/                       # core, web and package checks
 ```
 
 Each tool is deliberately usable on its own: copy the folder, follow its README, no dependency on the umbrella repository. Large models and personal data are never committed.
 
 ## Optional DeepSeek Harness integration
 
-Tools may include a `SKILL.md` for optional registration as a DeepSeek Harness user skill. See the integration notes for [Voice Capture Studio](voice-capture-studio/docs/DSH_INTEGRATION.md) and [Client Translation](cn-en-client-translation/docs/DSH_INTEGRATION.md). Neither tool requires DSH: Voice Capture Studio is a standalone command-line toolkit, and Client Translation works as a standalone browser workbench, with other assistants, or as an offline handbook.
+Tools may include a `SKILL.md` for optional registration as a DeepSeek Harness user skill. See the integration notes for [Voice Capture Studio](voice-capture-studio/docs/DSH_INTEGRATION.md), [Client Translation](cn-en-client-translation/docs/DSH_INTEGRATION.md) and [Line Art Studio](lineart-studio/docs/DSH_INTEGRATION.md). None of the tools requires DSH: they are standalone command-line/browser tools, and their skill files are optional extras.
 
 ## Tests
 
@@ -104,9 +125,11 @@ Tools may include a `SKILL.md` for optional registration as a DeepSeek Harness u
 python -m pip install numpy
 python -m unittest discover -v -s voice-capture-studio/tests
 python -m unittest discover -v -s cn-en-client-translation/tests
+python -m pip install -r lineart-studio/requirements.txt
+python -m unittest discover -v -s lineart-studio/tests
 ```
 
-The Client Translation checks need only the Python standard library. GitHub Actions runs both test suites on Ubuntu and Windows with Python 3.10 and 3.12.
+The Client Translation checks need only the Python standard library; Line Art Studio needs its `requirements.txt` (lineartization, OpenCV, scikit-image, Pillow). GitHub Actions runs all three test suites on Ubuntu and Windows with Python 3.10 and 3.12.
 
 ## License
 

@@ -1,0 +1,2 @@
+lineartization==1.7.0
+pillow>=10.0
